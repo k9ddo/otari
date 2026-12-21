@@ -897,7 +897,10 @@ function AppShellChrome() {
                       className={NAV_ICON_CLASS}
                     />
                     {effectiveCollapsed ? null : (
-                      <span className="min-w-0 flex-1 truncate">
+                      <span
+                        title={backLabel}
+                        className="min-w-0 flex-1 truncate"
+                      >
                         {backLabel}
                       </span>
                     )}
@@ -921,7 +924,10 @@ function AppShellChrome() {
                       aria-hidden="true"
                       className={NAV_ICON_CLASS}
                     />
-                    <span className="min-w-0 flex-1 truncate text-left">
+                    <span
+                      title={backLabel}
+                      className="min-w-0 flex-1 truncate text-left"
+                    >
                       {backLabel}
                     </span>
                   </button>

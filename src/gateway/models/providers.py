@@ -276,7 +276,10 @@ class WorkspaceProviderPolicy(Base):
 
     __tablename__ = "workspace_provider_policies"
     # Recorded on the request's span when they change (core/change_audit.py).
-    __audited__: ClassVar[tuple[str, ...]] = ("require_zero_data_retention", "allowed_data_locations")
+    __audited__: ClassVar[tuple[str, ...]] = (
+        "require_zero_data_retention",
+        "allowed_data_locations",
+    )
 
     workspace_id: Mapped[uuid.UUID] = mapped_column(
         Uuid, ForeignKey("workspace.id", ondelete="CASCADE"), primary_key=True
@@ -285,6 +288,33 @@ class WorkspaceProviderPolicy(Base):
     # An undeclared region never matches a list. SQL NULL rather than JSON null when cleared, so the
     # cache query filters it out.
     allowed_data_locations: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None, onupdate=lambda: datetime.now(UTC)
+    )
+
+
+class OrganizationProviderFilters(Base):
+    """Provider names (a region folded to its provider) and model makers as the catalog names them.
+    An empty list is stored as SQL NULL: null allows every name, or blocks none.
+    """
+
+    __tablename__ = "organization_provider_filters"
+    # Recorded on the request's span when they change (core/change_audit.py).
+    __audited__: ClassVar[tuple[str, ...]] = (
+        "allowed_providers",
+        "blocked_providers",
+        "allowed_vendors",
+        "blocked_vendors",
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("organization.id", ondelete="CASCADE"), primary_key=True
+    )
+    allowed_providers: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), default=None)
+    blocked_providers: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), default=None)
+    allowed_vendors: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), default=None)
+    blocked_vendors: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     updated_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), default=None, onupdate=lambda: datetime.now(UTC)
